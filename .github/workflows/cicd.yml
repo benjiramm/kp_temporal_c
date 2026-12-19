@@ -1,0 +1,30 @@
+name: CICD
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Image tag to deploy
+        required: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "checks pass"
+
+  deploy:
+    needs: validate
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.sha }}
+      FAIL_DEPLOY: ${{ vars.FAIL_DEPLOY }}
+    steps:
+      - run: |
+          echo "deploying $TAG"
+          sleep 60
+          if [ "$FAIL_DEPLOY" = "true" ]; then echo "FAIL_DEPLOY is set"; exit 1; fi
